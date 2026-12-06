@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "corporate_networks": ["10.0.0.0/8", "192.168.0.0/16"]
+  },
+  "conditions": {
+    "base_access": {
+      "all": [
+        {"attr": "subject.clearance_level", "op": "gte", "ref": "resource.sensitivity_level"},
+        {"attr": "subject.department", "op": "in", "ref": "resource.allowed_departments"},
+        {"attr": "environment.mfa_verified", "op": "eq", "value": true}
+      ]
+    },
+    "trusted_privacy_context": {
+      "all": [
+        {"attr": "subject.privacy_trained", "op": "eq", "value": true, "default": false},
+        {"attr": "environment.network", "op": "eq", "value": "corporate"}
+      ]
+    }
+  },
+  "policies": [
+    {
+      "id": "P001", "effect": "deny", "actions": ["*"],
+      "description": "deny-inactive-account: subject account is not active",
+      "condition": {"attr": "subject.account_status", "op": "ne", "value": "active"}
+    },
+    {
+      "id": "P002", "effect": "deny", "actions": ["*"],
+      "description": "deny-no-mfa: session has no verified MFA",
+      "condition": {"attr": "environment.mfa_verified", "op": "ne", "value": true}
+    },
+    {
+      "id": "P003", "effect": "deny", "actions": ["*"],
+      "description": "deny-cross-tenant: requested tenant differs from subject tenant without cross-tenant entitlement",
+      "condition": {"all": [
+        {"attr": "resource.tenant_id", "op": "ne", "ref": "subject.tenant_id"},
+        {"attr": "subject.cross_tenant_access", "op": "ne", "value": true, "default": false}
+      ]}
+    },
+    {
+      "id": "P004", "effect": "deny", "actions": ["read", "export"],
+      "description": "deny-external-raw-access: external users may only run aggregates",
+      "condition": {"attr": "subject.user_type", "op": "eq", "value": "external"}
+    },
+    {
+      "id": "P005", "effect": "deny", "actions": ["*"],
+      "description": "deny-restricted-outside-business-hours: restricted data only Mon-Fri 08:00-18:00 UTC",
+      "condition": {"all": [
+        {"attr": "resource.sensitivity_level", "op": "gte", "value": 3},
+        {"any": [
+          {"attr": "environment.hour", "op": "lt", "value": 8},
+          {"attr": "environment.hour", "op": "gte", "value": 18},
+          {"attr": "environment.weekday", "op": "gte", "value": 5}
+        ]}
+      ]}
+    },
+    {
+      "id": "P006", "effect": "deny", "actions": ["export"],
+      "description": "deny-export-untrusted-device: exports require a managed device",
+      "condition": {"attr": "environment.device_trusted", "op": "ne", "value": true}
+    },
+    {
+      "id": "P010", "effect": "permit", "actions": ["read"],
+      "description": "permit-read-masked: cleared subject, PII masked outside a trusted privacy context",
+      "condition": {"all": [{"use": "base_access"}, {"not": {"use": "trusted_privacy_context"}}]},
+      "obligations": {
+        "row_filters": [{"column": "tenant_id", "equals_ref": "resource.tenant_id"}],
+        "mask_classifications": ["pii"]
+      }
+    },
+    {
+      "id": "P011", "effect": "permit", "actions": ["read"],
+      "description": "permit-read-unmasked: privacy-trained subject on corporate network sees PII",
+      "condition": {"all": [{"use": "base_access"}, {"use": "trusted_privacy_context"}]},
+      "obligations": {
+        "row_filters": [{"column": "tenant_id", "equals_ref": "resource.tenant_id"}]
+      }
+    },
+    {
+      "id": "P012", "effect": "permit", "actions": ["export"],
+      "description": "permit-export: corporate network only, PII always masked, row-capped",
+      "condition": {"all": [
+        {"use": "base_access"},
+        {"attr": "environment.network", "op": "eq", "value": "corporate"}
+      ]},
+      "obligations": {
+        "row_filters": [{"column": "tenant_id", "equals_ref": "resource.tenant_id"}],
+        "mask_classifications": ["pii"],
+        "row_limit": 1000
+      }
+    },
+    {
+      "id": "P013", "effect": "permit", "actions": ["aggregate"],
+      "description": "permit-aggregate: groups under 3 rows suppressed, PII columns excluded",
+      "condition": {"use": "base_access"},
+      "obligations": {
+        "row_filters": [{"column": "tenant_id", "equals_ref": "resource.tenant_id"}],
+        "mask_classifications": ["pii"],
+        "min_group_size": 3
+      }
+    }
+  ]
+}
