@@ -1,0 +1,12 @@
+[project]
+name = "abac-data-access-layer"
+version = "1.0.0"
+description = "Attribute-based access control data access layer for a multi-tenant analytics platform"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+abac = "abac.cli:main"
+
+[tool.setuptools]
+packages = ["abac"]
