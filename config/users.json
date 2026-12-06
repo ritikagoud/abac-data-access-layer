@@ -1,0 +1,20 @@
+{
+  "alice": {"display_name": "Alice (analyst)", "user_type": "internal", "tenant_id": "acme",
+            "department": "analytics", "clearance_level": 1, "account_status": "active",
+            "privacy_trained": false, "cross_tenant_access": false},
+  "bob":   {"display_name": "Bob (privacy officer)", "user_type": "internal", "tenant_id": "acme",
+            "department": "privacy_office", "clearance_level": 2, "account_status": "active",
+            "privacy_trained": true, "cross_tenant_access": false},
+  "carol": {"display_name": "Carol (external partner)", "user_type": "external", "tenant_id": "globex",
+            "department": "partner", "clearance_level": 1, "account_status": "active",
+            "privacy_trained": false, "cross_tenant_access": false},
+  "dave":  {"display_name": "Dave (finance controller)", "user_type": "internal", "tenant_id": "acme",
+            "department": "finance", "clearance_level": 3, "account_status": "active",
+            "privacy_trained": false, "cross_tenant_access": false},
+  "eve":   {"display_name": "Eve (suspended contractor)", "user_type": "contractor", "tenant_id": "acme",
+            "department": "analytics", "clearance_level": 1, "account_status": "suspended",
+            "privacy_trained": false, "cross_tenant_access": false},
+  "frank": {"display_name": "Frank (platform security auditor)", "user_type": "internal", "tenant_id": "platform",
+            "department": "security", "clearance_level": 2, "account_status": "active",
+            "privacy_trained": false, "cross_tenant_access": true}
+}
