@@ -1,0 +1,20 @@
+{
+  "orders": {
+    "sensitivity_level": 1, "sensitivity_label": "internal", "contains_pii": false, "domain": "sales",
+    "allowed_departments": ["analytics", "sales", "finance", "security", "partner"],
+    "columns": {"id": "none", "tenant_id": "none", "customer_id": "none", "region": "none",
+                "product": "none", "amount": "none", "status": "none", "order_date": "none"}
+  },
+  "customers": {
+    "sensitivity_level": 1, "sensitivity_label": "internal", "contains_pii": true, "domain": "customer",
+    "allowed_departments": ["analytics", "privacy_office", "sales", "security"],
+    "columns": {"id": "none", "tenant_id": "none", "name": "pii", "email": "pii", "phone": "pii",
+                "region": "none", "segment": "none", "lifetime_value": "none"}
+  },
+  "financials": {
+    "sensitivity_level": 3, "sensitivity_label": "restricted", "contains_pii": false, "domain": "finance",
+    "allowed_departments": ["finance"],
+    "columns": {"id": "none", "tenant_id": "none", "quarter": "none", "revenue": "none",
+                "cost": "none", "margin_pct": "none", "notes": "none"}
+  }
+}
